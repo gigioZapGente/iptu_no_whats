@@ -1,0 +1,1562 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BÁRBARA — Assistente Virtual Inteligente para IPTU (Demo)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a33;
+      --card:#101f3d;
+      --card2:#0d1933;
+      --text:#eaf0ff;
+      --muted:#b7c3e6;
+      --subtle:#8aa0d6;
+      --brand:#2bd4a9;
+      --brand2:#4aa3ff;
+      --warn:#ffcc66;
+      --danger:#ff6b6b;
+      --ok:#41d37b;
+      --stroke: rgba(255,255,255,.10);
+      --stroke2: rgba(255,255,255,.14);
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 18px;
+      --radius2: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 15% -10%, rgba(74,163,255,.25), transparent 60%),
+        radial-gradient(1000px 700px at 80% 10%, rgba(43,212,169,.18), transparent 55%),
+        radial-gradient(900px 600px at 30% 80%, rgba(255,204,102,.10), transparent 60%),
+        linear-gradient(180deg, #070b14, var(--bg) 35%, #070b14);
+    }
+    a{color:var(--brand2); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width:1200px; margin:0 auto; padding:28px 18px 80px}
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      position:sticky; top:0; z-index:50;
+      padding:14px 12px;
+      background: linear-gradient(180deg, rgba(7,11,20,.88), rgba(7,11,20,.55));
+      backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--stroke);
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+      min-width: 220px;
+    }
+    .logo{
+      width:40px; height:40px; border-radius:12px;
+      background:
+        radial-gradient(18px 18px at 30% 30%, rgba(255,255,255,.35), transparent 60%),
+        linear-gradient(135deg, rgba(43,212,169,.95), rgba(74,163,255,.95));
+      box-shadow: 0 10px 30px rgba(74,163,255,.18);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .brand h1{font-size:14px; margin:0; letter-spacing:.2px}
+    .brand p{margin:0; font-size:12px; color:var(--muted)}
+    .nav{
+      display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
+    }
+    .chip{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      color:var(--muted);
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:999px;
+      transition: .2s ease;
+    }
+    .chip:hover{border-color:rgba(74,163,255,.45); color:var(--text)}
+    .ctaRow{display:flex; gap:10px; align-items:center}
+    .btn{
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      font-size:13px;
+      cursor:pointer;
+      transition: .18s ease;
+      box-shadow: 0 10px 20px rgba(0,0,0,.22);
+      display:inline-flex; align-items:center; gap:8px;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); border-color: rgba(43,212,169,.55)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(43,212,169,.92), rgba(74,163,255,.92));
+      border-color: rgba(255,255,255,.20);
+      color:#07101c;
+      font-weight: 700;
+    }
+    .btn.primary:hover{border-color: rgba(255,255,255,.35)}
+    .btn.ghost{background: transparent}
+    .btn.small{padding:8px 10px; font-size:12px; border-radius:10px}
+    .badge{
+      display:inline-flex; gap:6px; align-items:center;
+      font-size:12px; color: var(--muted);
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+    }
+    .dot{width:8px; height:8px; border-radius:50%}
+    .dot.ok{background: var(--ok)}
+    .dot.warn{background: var(--warn)}
+    .hero{
+      margin-top:24px;
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:18px;
+      align-items:stretch;
+    }
+    @media (max-width: 980px){
+      .hero{grid-template-columns: 1fr; }
+      .ctaRow{flex-wrap:wrap}
+      .brand{min-width:auto}
+    }
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .heroMain{padding:26px 22px}
+    .kicker{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+      margin-bottom:12px;
+    }
+    .kicker .tag{
+      font-size:12px;
+      color: #081521;
+      font-weight: 800;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(43,212,169,.95);
+    }
+    .kicker .tag2{
+      font-size:12px;
+      color: var(--muted);
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+    }
+    .heroMain h2{
+      margin: 8px 0 10px;
+      font-size: 32px;
+      line-height: 1.1;
+      letter-spacing:-.2px;
+    }
+    .heroMain p{
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      max-width: 62ch;
+    }
+    .heroGrid{
+      display:grid; grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:18px;
+    }
+    @media (max-width:560px){ .heroGrid{grid-template-columns:1fr} }
+    .miniCard{
+      padding:14px 14px;
+      border-radius: var(--radius2);
+      border:1px solid var(--stroke);
+      background: rgba(10,18,35,.65);
+    }
+    .miniCard b{display:block; margin-bottom:6px}
+    .miniCard span{color:var(--muted); font-size:12.5px; line-height:1.45}
+    .heroSide{padding:18px 16px}
+    .sideTitle{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
+    .sideTitle h3{margin:0; font-size:14px}
+    .sideTitle .pill{
+      font-family: var(--mono);
+      font-size:11px; color: var(--subtle);
+      border:1px dashed var(--stroke2);
+      padding:6px 10px; border-radius:999px;
+      background: rgba(255,255,255,.03);
+    }
+    .steps{
+      display:grid; gap:10px;
+      margin-top:10px;
+    }
+    .step{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px 10px;
+      border-radius:14px;
+      border:1px solid var(--stroke);
+      background: rgba(10,18,35,.55);
+      transition:.18s ease;
+    }
+    .step:hover{border-color: rgba(74,163,255,.35)}
+    .stepNum{
+      width:26px; height:26px; border-radius:10px;
+      background: rgba(74,163,255,.18);
+      border:1px solid rgba(74,163,255,.35);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:12px; color: var(--text);
+      flex: 0 0 auto;
+    }
+    .step p{margin:0; font-size:12.5px; color:var(--muted); line-height:1.35}
+    .section{margin-top:22px}
+    .sectionHead{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      margin: 18px 2px 10px;
+    }
+    .sectionHead h3{margin:0; font-size:18px}
+    .sectionHead p{margin:0; color:var(--muted); font-size:13px; max-width:75ch}
+    .grid2{display:grid; grid-template-columns: 1fr 1fr; gap:16px}
+    @media (max-width: 980px){ .grid2{grid-template-columns:1fr} }
+    .card{
+      background: rgba(15,26,51,.60);
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cardHead{
+      padding:14px 16px;
+      border-bottom:1px solid var(--stroke);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+    }
+    .cardHead h4{margin:0; font-size:14px}
+    .cardBody{padding:14px 16px}
+    .muted{color:var(--muted)}
+    .note{
+      font-size:12px; color: var(--muted); line-height:1.5;
+      border-left: 3px solid rgba(43,212,169,.75);
+      padding: 8px 10px;
+      background: rgba(43,212,169,.08);
+      border-radius: 10px;
+    }
+
+    /* Chat */
+    .chatShell{
+      display:grid;
+      grid-template-rows: auto 1fr auto;
+      height: 560px;
+      border-radius: 18px;
+      overflow:hidden;
+      border:1px solid var(--stroke);
+      background:
+        radial-gradient(650px 420px at 30% 10%, rgba(74,163,255,.14), transparent 60%),
+        radial-gradient(650px 420px at 75% 25%, rgba(43,212,169,.10), transparent 60%),
+        linear-gradient(180deg, rgba(10,16,28,.95), rgba(10,16,28,.85));
+    }
+    .chatTop{
+      padding:12px 14px;
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      border-bottom:1px solid var(--stroke);
+      background: rgba(0,0,0,.20);
+    }
+    .chatTop .who{display:flex; gap:10px; align-items:center}
+    .avatar{
+      width:34px; height:34px; border-radius:12px;
+      background: linear-gradient(135deg, rgba(43,212,169,.95), rgba(74,163,255,.95));
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .chatTop .who b{display:block; font-size:13px; line-height:1.1}
+    .chatTop .who small{color:var(--muted)}
+    .chatTop .tools{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    .scenarioRow{display:flex; gap:8px; flex-wrap:wrap}
+    .chatLog{
+      padding:14px 14px 10px;
+      overflow:auto;
+    }
+    .bubbleRow{display:flex; margin: 8px 0}
+    .bubbleRow.user{justify-content:flex-end}
+    .bubble{
+      max-width: 86%;
+      padding:10px 11px;
+      border-radius: 16px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.42;
+      white-space: pre-wrap;
+    }
+    .bubble.user{
+      background: rgba(74,163,255,.16);
+      border-color: rgba(74,163,255,.28);
+    }
+    .bubble.bot{
+      background: rgba(43,212,169,.10);
+      border-color: rgba(43,212,169,.20);
+    }
+    .bubble .mono{font-family:var(--mono); font-size:12px; color: rgba(255,255,255,.90)}
+    .chatBottom{
+      padding:10px 12px;
+      border-top:1px solid var(--stroke);
+      display:flex; gap:8px; align-items:center;
+      background: rgba(0,0,0,.20);
+    }
+    .input{
+      flex:1;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding:10px 12px;
+      font-size:13px;
+      outline:none;
+    }
+    .input:focus{border-color: rgba(74,163,255,.45)}
+    .hint{
+      font-size:11.5px; color: var(--muted);
+      margin-top:10px;
+    }
+
+    /* Dashboard */
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+      margin-bottom:12px;
+    }
+    @media (max-width: 700px){ .kpis{grid-template-columns:1fr} }
+    .kpi{
+      border:1px solid var(--stroke);
+      background: rgba(10,18,35,.65);
+      border-radius: 16px;
+      padding:12px 12px;
+    }
+    .kpi .label{color: var(--muted); font-size:12px}
+    .kpi .value{font-size:22px; font-weight:900; margin-top:6px; letter-spacing:-.3px}
+    .kpi .sub{font-size:12px; color: var(--subtle); margin-top:4px}
+    .dashGrid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:12px;
+      align-items:stretch;
+    }
+    @media (max-width: 980px){ .dashGrid{grid-template-columns:1fr} }
+    canvas{
+      width:100%;
+      height:220px;
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--stroke);
+      border-radius: 16px;
+    }
+    .list{
+      border:1px solid var(--stroke);
+      background: rgba(10,18,35,.65);
+      border-radius: 16px;
+      padding: 10px 10px;
+    }
+    .list h5{margin:0 0 8px; font-size:13px}
+    .li{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding:8px 8px;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.06);
+      background: rgba(255,255,255,.02);
+      margin-bottom:8px;
+    }
+    .li:last-child{margin-bottom:0}
+    .li small{color:var(--muted)}
+    .count{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:6px 8px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+    }
+
+    /* LGPD stepper */
+    .lgpdWrap{display:grid; gap:10px}
+    .lgpdStepper{
+      display:grid; gap:8px;
+    }
+    .lgpdItem{
+      display:flex; gap:10px; align-items:flex-start;
+      border:1px solid var(--stroke);
+      background: rgba(10,18,35,.65);
+      padding:10px 10px;
+      border-radius: 16px;
+      transition: .18s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .lgpdItem.active{
+      border-color: rgba(43,212,169,.45);
+      box-shadow: 0 0 0 3px rgba(43,212,169,.10) inset;
+    }
+    .pulse{
+      position:absolute; inset:-40px;
+      background: radial-gradient(260px 160px at 20% 30%, rgba(43,212,169,.16), transparent 60%);
+      opacity:0;
+      transition:.25s ease;
+      pointer-events:none;
+    }
+    .lgpdItem.active .pulse{opacity:1}
+    .lgpdItem .n{
+      width:28px; height:28px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:900; font-size:12px;
+      background: rgba(43,212,169,.12);
+      border:1px solid rgba(43,212,169,.30);
+      flex:0 0 auto;
+    }
+    .lgpdItem b{display:block; font-size:13px; margin-top:1px}
+    .lgpdItem span{display:block; font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.35}
+    .row{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    .hr{
+      height:1px; background: var(--stroke);
+      margin: 12px 0;
+    }
+
+    /* Footer CTA */
+    .final{
+      margin-top:22px;
+      padding:18px 16px;
+      display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+      background: linear-gradient(135deg, rgba(43,212,169,.16), rgba(74,163,255,.12));
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .final h3{margin:0; font-size:16px}
+    .final p{margin:6px 0 0; color:var(--muted); font-size:13px; line-height:1.45; max-width:70ch}
+
+    /* Presentation mode */
+    .presentBar{
+      position:fixed; bottom:16px; left:50%; transform: translateX(-50%);
+      z-index:1000;
+      background: rgba(7,11,20,.82);
+      border:1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(10px);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      padding:8px 10px;
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    }
+    .presentBar .label{
+      font-size:12px; color: var(--muted); padding:0 6px;
+    }
+    .presentBar .stepName{
+      font-size:12px; color: var(--text); font-weight:800; padding:0 4px;
+    }
+    .presentBar.hidden{display:none}
+    .kbd{font-family:var(--mono); font-size:11px; color: var(--muted); padding:4px 8px; border:1px solid var(--stroke); border-radius:999px; background: rgba(255,255,255,.03)}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>BÁRBARA — IPTU no WhatsApp</h1>
+        <p>Demo interativa (mock) para apresentação em notebook</p>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Navegação">
+      <a class="chip" href="#problema">Problema</a>
+      <a class="chip" href="#uau1">Tema #1</a>
+      <a class="chip" href="#uau2">Tema #2</a>
+      <a class="chip" href="#uau3">Tema #3</a>
+      <a class="chip" href="#lgpd">LGPD</a>
+      <a class="chip" href="#oferta">Oferta</a>
+    </nav>
+
+    <div class="ctaRow">
+      <button class="btn ghost" id="btnPresent">Modo apresentação</button>
+      <a class="btn primary" href="#uau1">Começar demo</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- HERO -->
+    <section class="hero" id="topo">
+      <div class="panel heroMain">
+        <div class="kicker">
+          <span class="tag">Fazenda / Tributos</span>
+          <span class="tag2">Atendimento 24/7 via WhatsApp</span>
+          <span class="tag2">Transparência + Protocolo + Dashboard</span>
+        </div>
+
+        <h2>BÁRBARA: IPTU explicado com clareza — e tudo fica registrado</h2>
+        <p>
+          Uma assistente virtual baseada em Inteligência Artificial para <b>atender contribuintes 24/7</b> via WhatsApp,
+          <b>explicar o cálculo do IPTU</b> com transparência, abrir <b>contestação com protocolo</b> e entregar <b>dashboard gerencial</b>
+          para gestão e auditoria. (Esta página é uma demo com dados fictícios.) 
+        </p>
+
+        <div class="row">
+          <a class="btn primary" href="#uau1">Rodar Tema1 (cálculo)</a>
+          <a class="btn" href="#uau2">Rodar Tema2 (protocolo)</a>
+          <a class="btn" href="#uau3">Ver Tema3 (dashboard)</a>
+        </div>
+
+        <div class="heroGrid">
+          <div class="miniCard">
+            <b>Desafoga a equipe</b>
+            <span>Reduz perguntas repetitivas e libera atendimento humano para casos complexos. </span>
+          </div>
+          <div class="miniCard">
+            <b>Padroniza informação</b>
+            <span>Resposta consistente, com registro completo para auditoria e prestação de contas. </span>
+          </div>
+          <div class="miniCard">
+            <b>Transparência “de verdade”</b>
+            <span>Explica metragem, valor venal e alíquota em linguagem didática. </span>
+          </div>
+          <div class="miniCard">
+            <b>Gestão com dados</b>
+            <span>Dashboard em tempo real com principais dúvidas, horários de pico e taxa de resolução. </span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel heroSide" aria-label="Guia rápido de apresentação">
+        <div class="sideTitle">
+          <h3>Roteiro (15–20 min)</h3>
+          <span class="pill">↑/↓ para navegar</span>
+        </div>
+
+        <div class="steps">
+          <div class="step"><div class="stepNum">1</div><p><b>Dor/Contexto</b><br/>Atendimento sobrecarregado, sem registro, horário limitado. </p></div>
+          <div class="step"><div class="stepNum">2</div><p><b>Tema1</b><br/>“Por que meu IPTU veio alto?” → breakdown transparente do cálculo. </p></div>
+          <div class="step"><div class="stepNum">3</div><p><b>Tema2</b><br/>Contestação em 30s com protocolo + log/auditoria. </p></div>
+          <div class="step"><div class="stepNum">4</div><p><b>Tema3</b><br/>Dashboard: top dúvidas, fora do expediente, resolução automática. </p></div>
+          <div class="step"><div class="stepNum">5</div><p><b>LGPD em 5 passos</b><br/>Matrícula + confirmação de endereço + logs + 3 tentativas. </p></div>
+          <div class="step"><div class="stepNum">6</div><p><b>Cronograma</b><br/>Implantação em 30–45 dias, com homologação e go-live. </p></div>
+          <div class="step"><div class="stepNum">7</div><p><b>Oferta</b><br/>Modelo SaaS: setup + mensalidade, com suporte e atualizações. </p></div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="badge"><span class="dot ok"></span>Internet confiável</div>
+        <div class="badge" style="margin-left:8px"><span class="dot warn"></span>Dados fictícios (mock)</div>
+
+        <p class="hint">
+          Dica: na demo, use uma matrícula (ex.: <span class="kbd">015784-2</span>) e siga o fluxo.
+        </p>
+      </aside>
+    </section>
+
+    <!-- PROBLEMA -->
+    <section class="section" id="problema">
+      <div class="sectionHead">
+        <div>
+          <h3>O problema hoje (na prática)</h3>
+          <p>Quando IPTU vira pico de demanda, o gargalo não é só volume: é falta de padronização, histórico e transparência. </p>
+        </div>
+        <span class="badge"><span class="dot warn"></span>Sem registro → sem gestão</span>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="cardHead"><h4>Dores operacionais</h4></div>
+          <div class="cardBody">
+            <ul class="muted" style="margin:0; padding-left:18px; line-height:1.7">
+              <li>Atendimento manual sobrecarregado</li>
+              <li>Horário limitado (apenas expediente)</li>
+              <li>Informações desencontradas</li>
+              <li>Zero registro de atendimentos</li>
+              <li>Ausência de dashboard gerencial</li>
+            </ul>
+            <div class="hr"></div>
+            <div class="note">
+              A proposta da BÁRBARA é atacar exatamente esses pontos com atendimento 24/7, registro, padronização e transparência do cálculo. 
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardHead"><h4>O que muda com a BÁRBARA</h4><span class="badge"><span class="dot ok"></span>24/7</span></div>
+          <div class="cardBody">
+            <div class="miniCard" style="margin-bottom:10px">
+              <b>Contribuinte atendido no canal certo</b>
+              <span>WhatsApp, com resposta instantânea, linguagem natural e empática. </span>
+            </div>
+            <div class="miniCard" style="margin-bottom:10px">
+              <b>Explicação transparente</b>
+              <span>Breakdown de metragem, valor venal e alíquota — com justificativa didática. </span>
+            </div>
+            <div class="miniCard">
+              <b>Gestão e auditoria</b>
+              <span>Protocolos, logs e dashboard em tempo real para tomada de decisão. </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tema1 + #2: CHAT -->
+    <section class="section" id="uau1">
+      <div class="sectionHead">
+        <div>
+          <h3>Tema1 — “Entenda meu IPTU” (com prova dos números)</h3>
+          <p>Um chat que não “enrola”: valida a matrícula, confirma endereço e explica o cálculo de forma didática. </p>
+        </div>
+        <span class="badge"><span class="dot ok"></span>Demo guiada</span>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="cardHead">
+            <h4>Simulador de WhatsApp (mock)</h4>
+            <div class="scenarioRow" role="group" aria-label="Cenários da demo">
+              <button class="btn small" data-scenario="calculo">Entender cálculo</button>
+              <button class="btn small" data-scenario="boleto">Emitir 2ª via</button>
+              <button class="btn small" data-scenario="contestacao" id="btnContestacao">Abrir contestação</button>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="chatShell" aria-label="Chat demo">
+              <div class="chatTop">
+                <div class="who">
+                  <div class="avatar" aria-hidden="true"></div>
+                  <div>
+                    <b>BÁRBARA • IPTU</b>
+                    <small class="muted">Assistente virtual • atendimento 24/7</small>
+                  </div>
+                </div>
+                <div class="tools">
+                  <span class="badge"><span class="dot ok"></span>Online</span>
+                  <button class="btn small" id="btnReset">Reset</button>
+                </div>
+              </div>
+
+              <div class="chatLog" id="chatLog"></div>
+
+              <div class="chatBottom">
+                <input class="input" id="chatInput" placeholder="Digite aqui… (ex.: matrícula 015784-2)" />
+                <button class="btn primary" id="btnSend">Enviar</button>
+              </div>
+            </div>
+
+            <p class="hint">
+              Matrículas fictícias para testar: <span class="kbd">015784-2</span>, <span class="kbd">003219-7</span>, <span class="kbd">090112-0</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="card" id="uau2">
+          <div class="cardHead"><h4>Tema2 — Contestação em 30s com protocolo + auditoria</h4><span class="badge"><span class="dot ok"></span>Rastreável</span></div>
+          <div class="cardBody">
+            <p class="muted" style="margin-top:0; line-height:1.55">
+              Ao detectar insatisfação, a BÁRBARA registra a contestação, gera protocolo, e encaminha para humano quando necessário — mantendo histórico e trilha de auditoria. 
+            </p>
+
+            <div class="miniCard">
+              <b>Log/Auditoria (exemplo)</b>
+              <span class="mono" id="auditBox">— Nenhum evento ainda. Rode o cenário “Abrir contestação”.</span>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="note">
+              Isso elimina “conversa solta” no WhatsApp e cria governança: protocolo, status e rastreabilidade para prestação de contas. 
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tema3: DASHBOARD -->
+    <section class="section" id="uau3">
+      <div class="sectionHead">
+        <div>
+          <h3>Tema3 — Dashboard que responde “o que está acontecendo AGORA?”</h3>
+          <p>Métricas em tempo real: volume, horários, taxa de resolução, principais dúvidas e casos escalados. </p>
+        </div>
+        <span class="badge"><span class="dot ok"></span>Atualiza com a demo</span>
+      </div>
+
+      <div class="card">
+        <div class="cardHead">
+          <h4>Mini-dashboard (mock, reativo)</h4>
+          <div class="row">
+            <button class="btn small" id="btnSimulatePeak">Simular pico IPTU</button>
+            <button class="btn small" id="btnClearStats">Zerar métricas</button>
+          </div>
+        </div>
+        <div class="cardBody">
+          <div class="kpis">
+            <div class="kpi">
+              <div class="label">Atendimentos (sessão)</div>
+              <div class="value" id="kpiTotal">0</div>
+              <div class="sub">Registro e histórico para gestão </div>
+            </div>
+            <div class="kpi">
+              <div class="label">Resolução automática</div>
+              <div class="value" id="kpiAuto">0%</div>
+              <div class="sub">Foco em dúvidas repetitivas </div>
+            </div>
+            <div class="kpi">
+              <div class="label">Fora do expediente</div>
+              <div class="value" id="kpiOffHours">0</div>
+              <div class="sub">Prova do atendimento 24/7 </div>
+            </div>
+          </div>
+
+          <div class="dashGrid">
+            <div>
+              <canvas id="chart" width="900" height="280" aria-label="Gráfico de atendimentos por hora"></canvas>
+              <p class="hint">Gráfico mock de “horários de pico” e demanda (sessão). </p>
+            </div>
+            <div class="list">
+              <h5>Top 5 dúvidas (sessão)</h5>
+              <div id="topList"></div>
+              <div class="hr"></div>
+              <div class="note">
+                “Principais dúvidas” viram plano de comunicação e reduzem retrabalho — exatamente o que o dashboard promete na proposta. 
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LGPD -->
+    <section class="section" id="lgpd">
+      <div class="sectionHead">
+        <div>
+          <h3>LGPD e Segurança (explicado sem juridiquês)</h3>
+          <p>Validação por matrícula + confirmação de endereço + logs e auditoria, com limite de tentativas para reduzir risco. </p>
+        </div>
+        <span class="badge"><span class="dot ok"></span>Fluxo em 5 passos</span>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="cardHead">
+            <h4>Stepper LGPD (animado)</h4>
+            <div class="row">
+              <button class="btn small" id="btnLgpdPlay">Play</button>
+              <button class="btn small" id="btnLgpdStop">Stop</button>
+              <span class="badge"><span class="dot warn"></span>Máx. 3 tentativas</span>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="lgpdWrap">
+              <div class="lgpdStepper" id="lgpdStepper">
+                <div class="lgpdItem active" data-step="1">
+                  <div class="pulse"></div>
+                  <div class="n">1</div>
+                  <div><b>Matrícula</b><span>O contribuinte informa a matrícula do boleto/imóvel.</span></div>
+                </div>
+                <div class="lgpdItem" data-step="2">
+                  <div class="pulse"></div>
+                  <div class="n">2</div>
+                  <div><b>Validação</b><span>O sistema valida no banco (na demo: mock/planilha).</span></div>
+                </div>
+                <div class="lgpdItem" data-step="3">
+                  <div class="pulse"></div>
+                  <div class="n">3</div>
+                  <div><b>Confirma endereço</b><span>Confirmação simples para reduzir exposição de dados.</span></div>
+                </div>
+                <div class="lgpdItem" data-step="4">
+                  <div class="pulse"></div>
+                  <div class="n">4</div>
+                  <div><b>Libera apenas o necessário</b><span>Mostra informações específicas daquele IPTU.</span></div>
+                </div>
+                <div class="lgpdItem" data-step="5">
+                  <div class="pulse"></div>
+                  <div class="n">5</div>
+                  <div><b>Log e auditoria</b><span>Registra a interação (rastreável) com protocolo quando aplicável.</span></div>
+                </div>
+              </div>
+              <div class="note">
+                A proposta prevê logs, auditoria rastreável e controle de tentativas no processo de validação. 
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardHead"><h4>Como isso evita dor de cabeça</h4></div>
+          <div class="cardBody">
+            <div class="miniCard" style="margin-bottom:10px">
+              <b>Menos vazamento por “curiosidade”</b>
+              <span>Sem matrícula + confirmação, não há acesso às informações daquele IPTU.</span>
+            </div>
+            <div class="miniCard" style="margin-bottom:10px">
+              <b>Auditável</b>
+              <span>Interações registradas para prestação de contas e melhoria contínua. </span>
+            </div>
+            <div class="miniCard">
+              <b>Escala para humano quando precisa</b>
+              <span>Casos complexos saem do “achismo” e viram protocolo com status. </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CRONOGRAMA + OFERTA -->
+    <section class="section" id="oferta">
+      <div class="sectionHead">
+        <div>
+          <h3>Cronograma e oferta (SaaS: setup + mensalidade)</h3>
+          <p>Implantação com preparação, integração, treinamento, homologação e go-live em 30–45 dias. Oferta baseada em setup + mensalidade conforme proposta. </p>
+        </div>
+        <span class="badge"><span class="dot ok"></span>Pronto para piloto e expansão</span>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="cardHead"><h4>Cronograma (30–45 dias)</h4></div>
+          <div class="cardBody">
+            <div class="miniCard" style="margin-bottom:10px"><b>Semanas 1–2</b><span>Kick-off, requisitos e recebimento da base (mock/API), configuração inicial. </span></div>
+            <div class="miniCard" style="margin-bottom:10px"><b>Semanas 3–4</b><span>Integração, treinamento da IA com casos reais e configuração do dashboard. </span></div>
+            <div class="miniCard" style="margin-bottom:10px"><b>Semana 5</b><span>Homologação com equipe, simulações e ajustes finos. </span></div>
+            <div class="miniCard"><b>Semana 6</b><span>Go-live assistido e acompanhamento inicial. </span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardHead"><h4>Oferta (para decisão)</h4></div>
+          <div class="cardBody">
+            <p class="muted" style="margin-top:0; line-height:1.6">
+              Modelo SaaS recomendado: <b>setup único + mensalidade</b>, incluindo implantação, treinamento, suporte, atualizações e monitoramento — conforme condições descritas na proposta. 
+            </p>
+            <div class="note">
+              Próximo passo sugerido: reunião técnica rápida (TI/Fazenda) para validar integração (API ou planilha), LGPD e escopo do go-live.
+            </div>
+            <div class="hr"></div>
+            <div class="row">
+              <button class="btn primary" id="btnCopyNext">Copiar próximos passos</button>
+              <button class="btn" id="btnCopyScript">Copiar roteiro da demo</button>
+            </div>
+            <p class="hint">Dica: cole no WhatsApp/e-mail do decisor ao final da reunião.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="cardHead"><h4>FAQ (perguntas que prefeitura faz)</h4></div>
+        <div class="cardBody">
+          <details><summary><b>Isso substitui a equipe?</b></summary><p class="muted">Não. A proposta é desafogar com atendimento 24/7 e escalar casos complexos para humano, com registro e protocolo. </p></details>
+          <details><summary><b>Como fica LGPD?</b></summary><p class="muted">Validação por matrícula + confirmação de endereço + logs/auditoria e limite de tentativas, conforme fluxo descrito. </p></details>
+          <details><summary><b>Precisa trocar o sistema de arrecadação?</b></summary><p class="muted">Não necessariamente. Pode integrar via API ou base (planilha) inicialmente, e evoluir depois. A proposta prevê integração com dados do IPTU. </p></details>
+          <details><summary><b>Funciona em pico de demanda (lançamento do IPTU)?</b></summary><p class="muted">A proposta destaca escalabilidade e capacidade de atender múltiplos contribuintes simultaneamente, sem fila. </p></details>
+          <details><summary><b>Quais métricas vamos ver?</b></summary><p class="muted">Volume, taxa de resolução automática, tempo médio, horários de pico, principais dúvidas, escalonamentos e indicadores gerenciais. </p></details>
+          <details><summary><b>Em quanto tempo entra no ar?</b></summary><p class="muted">30–45 dias da assinatura ao go-live, com fases de preparação, desenvolvimento, homologação e lançamento. </p></details>
+          <details><summary><b>Tem registro para auditoria?</b></summary><p class="muted">Sim. A proposta prevê registro completo, logs e auditoria rastreável, além de protocolo em contestações. </p></details>
+          <details><summary><b>Dá para expandir para outros tributos?</b></summary><p class="muted">A solução é modular e prevê expansões para ITBI/ISS e outros canais no futuro. </p></details>
+        </div>
+      </div>
+
+      <div class="final">
+        <div>
+          <h3>Pronto para avançar?</h3>
+          <p>
+            Se fizer sentido, o próximo passo é: <b>(1)</b> validar integração e LGPD, <b>(2)</b> fechar escopo do go-live, <b>(3)</b> seguir com contratação (setup + mensalidade).
+            A proposta também descreve suporte, treinamento e acompanhamento pós-implantação. 
+          </p>
+        </div>
+        <div class="row">
+          <a class="btn primary" href="#uau1">Rodar demo agora</a>
+          <a class="btn" href="#topo">Voltar ao topo</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="como-usar">
+      <div class="sectionHead">
+        <div>
+          <h3>Como usar na reunião (1 minuto)</h3>
+          <p>Abra o arquivo local, clique em “Modo apresentação” e rode os 3 cenários. (Sem backend, dados fictícios.)</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cardBody">
+          <ol class="muted" style="line-height:1.75; margin:0; padding-left:18px">
+            <li>Clique <b>Modo apresentação</b> (barra flutuante) e siga a ordem.</li>
+            <li>No chat, rode <b>Entender cálculo</b> e use matrícula <span class="kbd">015784-2</span>.</li>
+            <li>Rode <b>Abrir contestação</b> para gerar protocolo e alimentar o log.</li>
+            <li>Mostre o <b>Dashboard</b> e simule “pico” para evidenciar escalabilidade.</li>
+            <li>Feche em <b>Oferta</b> com “setup + mensalidade conforme proposta”. </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="presentBar hidden" id="presentBar" role="region" aria-label="Modo apresentação">
+    <span class="label">Apresentação:</span>
+    <span class="stepName" id="presentStepName">Desligado</span>
+    <button class="btn small" id="pPrev">◀</button>
+    <button class="btn small" id="pNext">▶</button>
+    <span class="kbd">↑/↓</span>
+    <button class="btn small" id="pExit">Sair</button>
+  </div>
+
+  <script>
+    // ------------------------------
+    // Mock data: 6 imóveis fictícios
+    // ------------------------------
+    const imoveis = [
+      { matricula:"015784-2", endereco:"Rua João Pereira, 217", bairro:"Centro", area_m2:128, valor_venal:185000, aliquota:0.012, exercicio:2026, desconto_cota_unica:0.10, status_pagamento:"Em aberto", vencimento:"2026-03-15", link_boleto_ficticio:"https://exemplo.prefeitura.gov.br/boleto/015784-2" },
+      { matricula:"003219-7", endereco:"Av. Deputado Martins, 980", bairro:"Parte Alta", area_m2:210, valor_venal:310000, aliquota:0.013, exercicio:2026, desconto_cota_unica:0.08, status_pagamento:"Em aberto", vencimento:"2026-03-15", link_boleto_ficticio:"https://exemplo.prefeitura.gov.br/boleto/003219-7" },
+      { matricula:"090112-0", endereco:"Travessa das Palmeiras, 44", bairro:"Taperaguá", area_m2:76, valor_venal:98000, aliquota:0.011, exercicio:2026, desconto_cota_unica:0.12, status_pagamento:"Em aberto", vencimento:"2026-03-20", link_boleto_ficticio:"https://exemplo.prefeitura.gov.br/boleto/090112-0" },
+      { matricula:"011008-5", endereco:"Rua do Comércio, 51", bairro:"Centro", area_m2:62, valor_venal:82000, aliquota:0.011, exercicio:2026, desconto_cota_unica:0.10, status_pagamento:"Pago", vencimento:"2026-03-15", link_boleto_ficticio:"https://exemplo.prefeitura.gov.br/boleto/011008-5" },
+      { matricula:"072441-9", endereco:"Rua Nova Esperança, 133", bairro:"Loteamento Primavera", area_m2:145, valor_venal:205000, aliquota:0.012, exercicio:2026, desconto_cota_unica:0.08, status_pagamento:"Em aberto", vencimento:"2026-03-22", link_boleto_ficticio:"https://exemplo.prefeitura.gov.br/boleto/072441-9" },
+      { matricula:"066300-1", endereco:"Alameda das Acácias, 12", bairro:"Cidade Jardim", area_m2:190, valor_venal:285000, aliquota:0.013, exercicio:2026, desconto_cota_unica:0.10, status_pagamento:"Em aberto", vencimento:"2026-03-18", link_boleto_ficticio:"https://exemplo.prefeitura.gov.br/boleto/066300-1" },
+    ];
+
+    // ------------------------------
+    // State
+    // ------------------------------
+    const state = {
+      stage: "idle",
+      ctx: {
+        current: null,
+        pendingEnderecoConfirm: false,
+        enderecoTentativas: 0,
+        intent: null
+      },
+      stats: {
+        total: 0,
+        autoResolved: 0,
+        offHours: 0,
+        top: new Map(),
+        hours: Array.from({length: 12}, (_,i)=>0), // 8h..19h (12 pontos)
+        logs: []
+      }
+    };
+
+    // ------------------------------
+    // Helpers
+    // ------------------------------
+    const $ = (sel)=>document.querySelector(sel);
+    const chatLog = $("#chatLog");
+    const chatInput = $("#chatInput");
+    const auditBox = $("#auditBox");
+
+    function nowHour(){
+      const d = new Date();
+      return d.getHours();
+    }
+    function isOffHours(){
+      const h = nowHour();
+      return (h < 8 || h >= 18);
+    }
+    function pushTop(topic){
+      const m = state.stats.top;
+      m.set(topic, (m.get(topic)||0) + 1);
+      renderTop();
+    }
+    function bumpHour(){
+      // map hour into 8..19 bucket; offhours go to edges
+      const h = nowHour();
+      const idx = Math.max(0, Math.min(11, h - 8));
+      state.stats.hours[idx] += 1;
+    }
+    function addLog(text){
+      const stamp = new Date().toLocaleString("pt-BR");
+      state.stats.logs.unshift(`[${stamp}] ${text}`);
+      state.stats.logs = state.stats.logs.slice(0, 8);
+      auditBox.textContent = state.stats.logs.join("\n");
+    }
+
+    function money(v){
+      return v.toLocaleString("pt-BR",{style:"currency", currency:"BRL"});
+    }
+    function percent(v){
+      return Math.round(v*100) + "%";
+    }
+    function calcIPTU(im){
+      // Simplificação plausível para demo:
+      // IPTU base = valor_venal * aliquota
+      // desconto cota única aplicado separadamente
+      const base = im.valor_venal * im.aliquota;
+      const desconto = base * im.desconto_cota_unica;
+      const cotaUnica = base - desconto;
+      return { base, desconto, cotaUnica };
+    }
+
+    function addBubble(text, who="bot"){
+      const row = document.createElement("div");
+      row.className = "bubbleRow " + (who==="user" ? "user" : "bot");
+      const b = document.createElement("div");
+      b.className = "bubble " + (who==="user" ? "user" : "bot");
+      b.textContent = text;
+      row.appendChild(b);
+      chatLog.appendChild(row);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function addBubbleHTML(html, who="bot"){
+      const row = document.createElement("div");
+      row.className = "bubbleRow " + (who==="user" ? "user" : "bot");
+      const b = document.createElement("div");
+      b.className = "bubble " + (who==="user" ? "user" : "bot");
+      b.innerHTML = html;
+      row.appendChild(b);
+      chatLog.appendChild(row);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function resetChat(){
+      chatLog.innerHTML = "";
+      state.stage = "idle";
+      state.ctx.current = null;
+      state.ctx.pendingEnderecoConfirm = false;
+      state.ctx.enderecoTentativas = 0;
+      state.ctx.intent = null;
+      welcome();
+    }
+
+    function welcome(){
+      addBubble("Olá! Eu sou a BÁRBARA 😊 Posso ajudar com IPTU: entender cálculo, emitir 2ª via ou abrir contestação.\n\nPara começar, me informe a matrícula do imóvel (ex.: 015784-2).","bot");
+    }
+
+    function findByMatricula(m){
+      return imoveis.find(x => x.matricula === m);
+    }
+
+    function sanitize(s){ return (s||"").trim(); }
+
+    function genProtocolo(){
+      // SMC-IPTU-2026-000123 (incremental simples)
+      const n = Math.floor(Math.random()*900000)+100000;
+      return `SMC-IPTU-2026-${String(n).slice(0,6)}`;
+    }
+
+    // ------------------------------
+    // Intent routing
+    // ------------------------------
+    function handleUser(text){
+      const t = sanitize(text);
+      if(!t) return;
+
+      addBubble(t,"user");
+      state.stats.total += 1;
+      bumpHour();
+      if(isOffHours()) state.stats.offHours += 1;
+
+      // quick topic detection
+      const low = t.toLowerCase();
+      if(low.includes("cálculo") || low.includes("calculo") || low.includes("por que") || low.includes("alto")){
+        pushTop("Entender cálculo");
+      } else if(low.includes("2ª") || low.includes("segunda") || low.includes("boleto") || low.includes("via")){
+        pushTop("2ª via / boleto");
+      } else if(low.includes("contesta") || low.includes("revis") || low.includes("reclama") || low.includes("protocolo")){
+        pushTop("Contestação / revisão");
+      } else {
+        pushTop("Outros");
+      }
+
+      // If awaiting address confirmation
+      if(state.ctx.pendingEnderecoConfirm){
+        return handleEnderecoConfirm(t);
+      }
+
+      // If no current property yet, try parse matricula
+      const m = t.match(/\b\d{6}-\d\b/);
+      if(!state.ctx.current && m){
+        const im = findByMatricula(m[0]);
+        if(!im){
+          addBubble("Não encontrei essa matrícula na base de demonstração. Tente: 015784-2, 003219-7 ou 090112-0.","bot");
+          state.stats.autoResolved += 1;
+          renderAll();
+          return;
+        }
+        state.ctx.current = im;
+        state.ctx.pendingEnderecoConfirm = true;
+        state.ctx.enderecoTentativas = 0;
+        addBubble(`Encontrei a matrícula ${im.matricula}. Para sua segurança, confirme o endereço do imóvel (digite como está no carnê):\n${im.endereco} — ${im.bairro}.`,"bot");
+        renderAll();
+        return;
+      }
+
+      // If property selected and confirmed, route by intent
+      if(state.ctx.current){
+        // lightweight intent inference
+        if(low.includes("2ª") || low.includes("segunda") || low.includes("boleto") || low.includes("via")){
+          return respondBoleto();
+        }
+        if(low.includes("contesta") || low.includes("revis") || low.includes("protocolo") || low.includes("reclama")){
+          return respondContestacao();
+        }
+        // default: explain calculation
+        return respondCalculo();
+      }
+
+      // no property and no matricula found
+      addBubble("Para eu te atender com segurança, me informe a matrícula do imóvel (formato 000000-0).","bot");
+      state.stats.autoResolved += 1;
+      renderAll();
+    }
+
+    function handleEnderecoConfirm(t){
+      const im = state.ctx.current;
+      state.ctx.enderecoTentativas += 1;
+
+      // very simple matching: must include street name or number
+      const normalized = (s)=>s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,"").replace(/\s+/g," ").trim();
+      const userN = normalized(t);
+      const addrN = normalized(im.endereco);
+
+      const ok = (userN && (addrN.includes(userN) || userN.includes(addrN) || userN.includes(String(im.endereco.match(/\d+/)?.[0]||""))));
+
+      if(ok){
+        state.ctx.pendingEnderecoConfirm = false;
+        addBubble("Perfeito ✅ Validação concluída. Como posso ajudar?\n1) Entender cálculo\n2) Emitir 2ª via\n3) Abrir contestação","bot");
+        addLog(`Validação OK para matrícula ${im.matricula} (${im.endereco}).`);
+        state.stats.autoResolved += 1;
+        renderAll();
+        return;
+      }
+
+      if(state.ctx.enderecoTentativas >= 3){
+        state.ctx.pendingEnderecoConfirm = false;
+        addBubble("Por segurança, atingi o limite de tentativas. Se desejar, posso encaminhar para atendimento humano com protocolo.","bot");
+        addLog(`Validação BLOQUEADA (3 tentativas) para matrícula ${im.matricula}.`);
+        renderAll();
+        return;
+      }
+
+      addBubble(`Ainda não conferiu com o cadastro. Tente novamente (tentativa ${state.ctx.enderecoTentativas}/3) ou digite a matrícula novamente.`, "bot");
+      renderAll();
+    }
+
+    function respondCalculo(){
+      const im = state.ctx.current;
+      const {base, desconto, cotaUnica} = calcIPTU(im);
+
+      const msg =
+`Aqui vai uma explicação transparente do seu IPTU (${im.exercicio}):
+
+• Matrícula: ${im.matricula}
+• Endereço: ${im.endereco} — ${im.bairro}
+• Área: ${im.area_m2} m²
+• Valor venal (base): ${money(im.valor_venal)}
+• Alíquota aplicada (exemplo): ${(im.aliquota*100).toFixed(2)}%
+
+▶ Cálculo (simplificado para demo):
+IPTU base = valor venal × alíquota
+IPTU base = ${money(im.valor_venal)} × ${(im.aliquota*100).toFixed(2)}% = ${money(base)}
+
+Cota única:
+• Desconto cota única (${Math.round(im.desconto_cota_unica*100)}%): -${money(desconto)}
+• Valor cota única: ${money(cotaUnica)}
+
+Quer que eu:
+(a) envie 2ª via do boleto
+(b) explique item por item
+(c) abra contestação com protocolo?`;
+
+      addBubble(msg,"bot");
+      addLog(`Consulta de cálculo (auto) para matrícula ${im.matricula}.`);
+      state.stats.autoResolved += 1;
+      pushTop("Entender cálculo");
+      renderAll();
+    }
+
+    function respondBoleto(){
+      const im = state.ctx.current;
+      addBubble(
+`Posso sim ✅
+
+• Matrícula: ${im.matricula}
+• Status: ${im.status_pagamento}
+• Vencimento: ${im.vencimento}
+
+Link de 2ª via (fictício da demo):
+${im.link_boleto_ficticio}
+
+Se preferir, posso abrir um protocolo para envio por e-mail/validação adicional.`,
+      "bot");
+      addLog(`2ª via solicitada (auto) para matrícula ${im.matricula}.`);
+      state.stats.autoResolved += 1;
+      pushTop("2ª via / boleto");
+      renderAll();
+    }
+
+    function respondContestacao(){
+      const im = state.ctx.current;
+      const protocolo = genProtocolo();
+      const motivos = ["Metragem divergente", "Cadastro desatualizado", "Uso do imóvel", "Valor venal contestado", "Isenção/benefício"];
+
+      addBubble(
+`Certo. Vou registrar sua contestação e gerar um protocolo ✅
+
+Escolha um motivo (digite o número):
+1) ${motivos[0]}
+2) ${motivos[1]}
+3) ${motivos[2]}
+4) ${motivos[3]}
+5) ${motivos[4]}
+
+Observação: na implantação real, posso coletar anexos (foto do carnê/documento) e escalar para atendente humano quando necessário. [Source: proposta]`,
+      "bot");
+
+      // store protocol in context
+      state.ctx.intent = { type:"contestacao", protocolo, motivos };
+      addLog(`Pré-registro de contestação iniciado para matrícula ${im.matricula} (protocolo reservado ${protocolo}).`);
+      pushTop("Contestação / revisão");
+      renderAll();
+    }
+
+    function handleContestacaoMotivo(t){
+      const im = state.ctx.current;
+      const n = parseInt(t,10);
+      const intent = state.ctx.intent;
+      if(!intent || intent.type!=="contestacao") return false;
+
+      if(!Number.isFinite(n) || n<1 || n>5){
+        addBubble("Por favor, digite um número de 1 a 5 para selecionar o motivo.","bot");
+        return true;
+      }
+
+      const motivo = intent.motivos[n-1];
+      const protocolo = intent.protocolo;
+
+      addBubble(
+`Registrado ✅
+
+• Protocolo: ${protocolo}
+• Matrícula: ${im.matricula}
+• Motivo: ${motivo}
+• Próximo passo: encaminhamento para análise (humano) quando necessário.
+
+Se quiser, descreva em 1 frase o que aconteceu (ex.: “área no carnê está maior que a real”).`,
+      "bot");
+
+      addLog(`Contestação registrada: ${protocolo} | ${im.matricula} | ${motivo}.`);
+      state.stats.autoResolved += 0; // contestação em geral vira fluxo híbrido; não contar como auto resolvida
+      // mark escalation (mock) by decreasing auto%
+      state.ctx.intent = null;
+      renderAll();
+      return true;
+    }
+
+    // Intercept after sending for contestação motive selection
+    function handleUserWithInterceptors(text){
+      const t = sanitize(text);
+      if(state.ctx.intent && state.ctx.intent.type==="contestacao"){
+        addBubble(t,"user");
+        state.stats.total += 1;
+        bumpHour();
+        if(isOffHours()) state.stats.offHours += 1;
+        pushTop("Contestação / revisão");
+        if(handleContestacaoMotivo(t)){
+          renderAll();
+          return;
+        }
+      }
+      handleUser(t);
+    }
+
+    // ------------------------------
+    // Render dashboard
+    // ------------------------------
+    function renderKpis(){
+      $("#kpiTotal").textContent = state.stats.total;
+      const auto = state.stats.total ? (state.stats.autoResolved / state.stats.total) : 0;
+      $("#kpiAuto").textContent = Math.round(auto*100) + "%";
+      $("#kpiOffHours").textContent = state.stats.offHours;
+    }
+
+    function renderTop(){
+      const entries = Array.from(state.stats.top.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5);
+      const wrap = $("#topList");
+      wrap.innerHTML = "";
+      const defaults = [["Entender cálculo",0],["2ª via / boleto",0],["Contestação / revisão",0],["Descontos/isenção",0],["Outros",0]];
+      const map = new Map(defaults);
+      for(const [k,v] of entries) map.set(k,v);
+
+      const list = Array.from(map.entries()).sort((a,b)=>b[1]-a[1]).slice(0,5);
+      for(const [k,v] of list){
+        const el = document.createElement("div");
+        el.className = "li";
+        el.innerHTML = `<div><b>${k}</b><br/><small>Registrado na sessão</small></div><div class="count">${v}</div>`;
+        wrap.appendChild(el);
+      }
+    }
+
+    function drawChart(){
+      const c = $("#chart");
+      const ctx = c.getContext("2d");
+      const W = c.width, H = c.height;
+
+      // clear
+      ctx.clearRect(0,0,W,H);
+
+      // background gradient
+      const g = ctx.createLinearGradient(0,0,0,H);
+      g.addColorStop(0, "rgba(74,163,255,0.10)");
+      g.addColorStop(1, "rgba(43,212,169,0.06)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,W,H);
+
+      // axes
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(54, 18);
+      ctx.lineTo(54, H-36);
+      ctx.lineTo(W-18, H-36);
+      ctx.stroke();
+
+      const data = state.stats.hours;
+      const max = Math.max(3, ...data);
+      const left = 54, right = W-18, top = 18, bottom = H-36;
+      const bw = (right-left) / data.length;
+
+      // bars
+      for(let i=0;i<data.length;i++){
+        const v = data[i];
+        const h = (v/max) * (bottom-top);
+        const x = left + i*bw + 10;
+        const y = bottom - h;
+        const w = bw - 20;
+
+        const bg = ctx.createLinearGradient(x,y,x+w,bottom);
+        bg.addColorStop(0, "rgba(74,163,255,0.75)");
+        bg.addColorStop(1, "rgba(43,212,169,0.70)");
+        ctx.fillStyle = bg;
+        ctx.fillRect(x,y,w,h);
+
+        // labels
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.font = "12px " + getComputedStyle(document.documentElement).getPropertyValue('--mono');
+        const hour = 8 + i;
+        ctx.fillText(String(hour).padStart(2,"0")+"h", x, bottom + 18);
+      }
+
+      // title
+      ctx.fillStyle = "rgba(255,255,255,0.80)";
+      ctx.font = "13px " + getComputedStyle(document.documentElement).getPropertyValue('--sans');
+      ctx.fillText("Atendimentos por hora (sessão) — mock", 58, 14);
+    }
+
+    function renderAll(){
+      renderKpis();
+      renderTop();
+      drawChart();
+    }
+
+    // ------------------------------
+    // Scenario buttons
+    // ------------------------------
+    function runScenario(name){
+      const pick = imoveis[Math.floor(Math.random()*imoveis.length)];
+      if(name === "calculo"){
+        addBubble("Quero entender meu IPTU. Veio alto, por quê?","user");
+        state.stats.total += 1; bumpHour(); if(isOffHours()) state.stats.offHours += 1; pushTop("Entender cálculo");
+        addBubble("Claro. Para sua segurança, me informe a matrícula do imóvel (formato 000000-0).","bot");
+        state.stats.autoResolved += 1; renderAll();
+        setTimeout(()=>{
+          addBubble(pick.matricula,"user");
+          state.stats.total += 1; bumpHour(); if(isOffHours()) state.stats.offHours += 1;
+          state.ctx.current = pick;
+          state.ctx.pendingEnderecoConfirm = true;
+          addBubble(`Encontrei a matrícula ${pick.matricula}. Confirme o endereço:\n${pick.endereco} — ${pick.bairro}.`,"bot");
+          renderAll();
+        }, 500);
+      }
+
+      if(name === "boleto"){
+        if(!state.ctx.current){
+          state.ctx.current = pick;
+          state.ctx.pendingEnderecoConfirm = false;
+          addLog(`Matrícula setada (demo) ${pick.matricula}.`);
+        }
+        addBubble("Quero emitir a 2ª via do boleto.","user");
+        state.stats.total += 1; bumpHour(); if(isOffHours()) state.stats.offHours += 1; pushTop("2ª via / boleto");
+        respondBoleto();
+      }
+
+      if(name === "contestacao"){
+        if(!state.ctx.current){
+          state.ctx.current = pick;
+          state.ctx.pendingEnderecoConfirm = false;
+          addLog(`Matrícula setada (demo) ${pick.matricula}.`);
+        }
+        addBubble("Quero contestar meu IPTU e gerar protocolo.","user");
+        state.stats.total += 1; bumpHour(); if(isOffHours()) state.stats.offHours += 1; pushTop("Contestação / revisão");
+        respondContestacao();
+      }
+    }
+
+    // ------------------------------
+    // LGPD stepper animation
+    // ------------------------------
+    let lgpdTimer = null;
+    let lgpdIndex = 1;
+
+    function setLgpdActive(n){
+      const items = document.querySelectorAll(".lgpdItem");
+      items.forEach(it => it.classList.toggle("active", Number(it.dataset.step) === n));
+    }
+    function lgpdPlay(){
+      if(lgpdTimer) return;
+      lgpdTimer = setInterval(()=>{
+        lgpdIndex = (lgpdIndex % 5) + 1;
+        setLgpdActive(lgpdIndex);
+      }, 900);
+    }
+    function lgpdStop(){
+      clearInterval(lgpdTimer);
+      lgpdTimer = null;
+    }
+
+    // ------------------------------
+    // Presentation mode
+    // ------------------------------
+    const present = {
+      on:false,
+      idx:0,
+      steps:[
+        {name:"Dor/Contexto", id:"#problema"},
+        {name:"Tema1 — Cálculo", id:"#uau1"},
+        {name:"Tema2 — Protocolo", id:"#uau2"},
+        {name:"Tema3 — Dashboard", id:"#uau3"},
+        {name:"LGPD em 5 passos", id:"#lgpd"},
+        {name:"Oferta e próximos passos", id:"#oferta"}
+      ]
+    };
+
+    function presentGo(i){
+      present.idx = Math.max(0, Math.min(present.steps.length-1, i));
+      const step = present.steps[present.idx];
+      $("#presentStepName").textContent = step.name;
+      document.querySelector(step.id).scrollIntoView({behavior:"smooth", block:"start"});
+    }
+    function presentToggle(on){
+      present.on = on;
+      $("#presentBar").classList.toggle("hidden", !on);
+      if(on){
+        $("#presentStepName").textContent = present.steps[present.idx].name;
+        presentGo(present.idx);
+      }
+    }
+
+    // ------------------------------
+    // Copy helpers
+    // ------------------------------
+    function copyText(s){
+      navigator.clipboard?.writeText(s).then(()=>{
+        addLog("Texto copiado para a área de transferência.");
+      }).catch(()=>{
+        addLog("Não consegui copiar automaticamente (permissão do navegador).");
+      });
+    }
+
+    // ------------------------------
+    // Bind UI
+    // ------------------------------
+    document.querySelectorAll("[data-scenario]").forEach(btn=>{
+      btn.addEventListener("click", ()=>runScenario(btn.dataset.scenario));
+    });
+
+    $("#btnSend").addEventListener("click", ()=> {
+      handleUserWithInterceptors(chatInput.value);
+      chatInput.value = "";
+      chatInput.focus();
+      renderAll();
+    });
+    chatInput.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter"){
+        e.preventDefault();
+        $("#btnSend").click();
+      }
+    });
+
+    $("#btnReset").addEventListener("click", ()=> {
+      resetChat();
+      renderAll();
+    });
+
+    $("#btnLgpdPlay").addEventListener("click", lgpdPlay);
+    $("#btnLgpdStop").addEventListener("click", lgpdStop);
+
+    $("#btnSimulatePeak").addEventListener("click", ()=>{
+      // simulate burst
+      const topics = ["Entender cálculo","2ª via / boleto","Contestação / revisão","Descontos/isenção","Outros"];
+      for(let i=0;i<18;i++){
+        state.stats.total += 1;
+        state.stats.autoResolved += (Math.random() < 0.78) ? 1 : 0;
+        const idx = Math.floor(Math.random()*12);
+        state.stats.hours[idx] += 1;
+        const tp = topics[Math.floor(Math.random()*topics.length)];
+        pushTop(tp);
+      }
+      addLog("Pico de demanda simulado (sessão).");
+      renderAll();
+    });
+
+    $("#btnClearStats").addEventListener("click", ()=>{
+      state.stats.total = 0;
+      state.stats.autoResolved = 0;
+      state.stats.offHours = 0;
+      state.stats.top = new Map();
+      state.stats.hours = Array.from({length: 12}, ()=>0);
+      state.stats.logs = [];
+      auditBox.textContent = "— Métricas zeradas.";
+      addLog("Métricas resetadas.");
+      renderAll();
+    });
+
+    $("#btnPresent").addEventListener("click", ()=>{
+      presentToggle(!present.on);
+    });
+
+    $("#pPrev").addEventListener("click", ()=>presentGo(present.idx-1));
+    $("#pNext").addEventListener("click", ()=>presentGo(present.idx+1));
+    $("#pExit").addEventListener("click", ()=>presentToggle(false));
+
+    window.addEventListener("keydown", (e)=>{
+      if(!present.on) return;
+      if(e.key === "ArrowDown"){ e.preventDefault(); presentGo(present.idx+1); }
+      if(e.key === "ArrowUp"){ e.preventDefault(); presentGo(present.idx-1); }
+      if(e.key === "Escape"){ presentToggle(false); }
+    });
+
+    $("#btnCopyNext").addEventListener("click", ()=>{
+      const msg =
+`Próximos passos (BÁRBARA — IPTU):
+1) Reunião técnica (TI + Fazenda) para validar integração (API/planilha) e LGPD.
+2) Fechamento de escopo do go-live (IPTU: cálculo, 2ª via, contestação com protocolo, dashboard).
+3) Contratação no modelo SaaS (setup + mensalidade), conforme proposta comercial.
+4) Implantação em 30–45 dias com homologação e go-live assistido.`;
+      copyText(msg);
+    });
+
+    $("#btnCopyScript").addEventListener("click", ()=>{
+      const msg =
+`Roteiro de demo (15–20 min):
+1) Dor/Contexto (1 min): sobrecarga, horário limitado, sem registro.
+2) Tema1 (3 min): matrícula → validação por endereço → breakdown do cálculo do IPTU.
+3) Tema2 (3 min): contestação → protocolo → log/auditoria → escala para humano.
+4) Tema3 (3 min): dashboard (top dúvidas, fora do expediente, taxa de resolução).
+5) LGPD (1 min): fluxo em 5 passos + 3 tentativas.
+6) Cronograma (1 min): 30–45 dias.
+7) Oferta (2 min): setup + mensalidade (SaaS) conforme proposta.
+Fechar com CTA: agendar reunião técnica e encaminhar minuta/escopo.`;
+      copyText(msg);
+    });
+
+    // init
+    resetChat();
+    renderAll();
+    setLgpdActive(1);
+  </script>
+</body>
+</html>
